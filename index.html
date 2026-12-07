@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KORD // NARYN EXPORT — Система контроля качества</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+
+<div class="preloader" id="preloader">
+    <div class="pre-logo">
+        <svg viewBox="0 0 44 44" width="60" height="60">
+            <polygon points="22,3 40,13 40,31 22,41 4,31 4,13" fill="#f7f5f2" stroke="#9d7bb8" stroke-width="2.5"/>
+            <path d="M11 28 L18 17 L23 24 L29 15 L34 28" fill="none" stroke="#c9a77a" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div class="pre-brand">KORD // NARYN</div>
+        <div class="pre-ornament">✦ ✦ ✦</div>
+    </div>
+    <div class="pre-bar"><div class="pre-bar-fill" id="preBarFill"></div></div>
+    <div class="pre-text" id="preText">Инициализация…</div>
+</div>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<div class="live-ticker">
+    <div class="ticker-label"><span class="dot-live"></span>LIVE</div>
+    <div class="ticker-track"><div class="ticker-content" id="tickerContent"></div></div>
+</div>
+
+<div class="cmd-palette" id="cmdPalette">
+    <div class="cmd-card">
+        <div class="cmd-input-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" id="cmdInput" placeholder="Поиск: продукты, секции, действия…" autocomplete="off">
+            <kbd>ESC</kbd>
+        </div>
+        <div class="cmd-list" id="cmdList"></div>
+        <div class="cmd-footer">
+            <span><kbd>↑↓</kbd> навигация</span>
+            <span><kbd>↵</kbd> выбрать</span>
+            <span><kbd>Ctrl K</kbd> открыть</span>
+        </div>
+    </div>
+</div>
+
+<div class="mob-menu" id="mobMenu">
+    <div class="mob-menu-head">
+        <span class="mono tag-green">МЕНЮ</span>
+        <button class="mob-close" id="mobClose">×</button>
+    </div>
+    <a href="#photo-reel" class="mob-link">Фото-лента</a>
+    <a href="#products-zone" class="mob-link">Продукция</a>
+    <a href="#analytics-zone" class="mob-link">Аналитика</a>
+    <a href="#compare-zone" class="mob-link">Сравнение</a>
+    <a href="#map-zone" class="mob-link">Карта</a>
+    <a href="#qr-zone" class="mob-link">QR-трекинг</a>
+    <a href="#order-zone" class="mob-link">Заказ</a>
+    <a href="#lab-zone" class="mob-link">ОТК</a>
+    <a href="#calendar-zone" class="mob-link">Календарь</a>
+    <a href="#cert-zone" class="mob-link">Сертификаты</a>
+</div>
+
+<header class="hdr">
+    <div class="container hdr-row">
+        <a href="#top" class="brand-wrap">
+            <svg viewBox="0 0 44 44" width="42" height="42">
+                <polygon points="22,3 40,13 40,31 22,41 4,31 4,13" fill="currentColor" opacity="0.08" stroke="#9d7bb8" stroke-width="2"/>
+                <path d="M11 28 L18 17 L23 24 L29 15 L34 28" fill="none" stroke="#c9a77a" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <span>
+                <strong>KORD // NARYN</strong>
+                <small>EXPORT QUALITY HUB</small>
+            </span>
+        </a>
+
+        <nav class="hdr-nav">
+            <a href="#products-zone">Продукция</a>
+            <a href="#analytics-zone">Аналитика</a>
+            <a href="#map-zone">Карта</a>
+            <a href="#qr-zone">QR</a>
+            <a href="#order-zone">Заказ</a>
+            <a href="#calendar-zone">Календарь</a>
+            <a href="#cert-zone">Документы</a>
+        </nav>
+
+        <div class="hdr-btns">
+            <button class="icon-btn" id="themeBtn" title="Тема">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </button>
+            <button class="icon-btn" id="cmdBtn" title="Поиск (Ctrl+K)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            </button>
+
+            <!-- Кнопка входа / профиль -->
+            <div class="auth-slot" id="authSlot"></div>
+
+            <select class="currency-select" id="currencySel">
+                <option value="USD">$ USD</option>
+                <option value="KGS">с KGS</option>
+                <option value="EUR">€ EUR</option>
+                <option value="AED">د.إ AED</option>
+            </select>
+            <button type="button" class="btn-ghost" id="resetBtn">Сброс</button>
+            <a href="#order-zone" class="btn-neon">Заказать</a>
+            <button class="mob-toggle" id="mobToggle">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="mega-banner">
+        <div class="mesh-bg">
+            <div class="mesh-blob b1"></div>
+            <div class="mesh-blob b2"></div>
+            <div class="mesh-blob b3"></div>
+            <div class="mesh-blob b4"></div>
+        </div>
+        <img class="banner-bg-photo" id="heroBgPhoto" src="https://drivetrucks.com/wp-content/uploads/2019/07/mountains.jpg" alt="">
+        <div class="banner-scrim"></div>
+        <canvas class="particles" id="heroParticles"></canvas>
+        <div class="grain"></div>
+
+        <div class="container banner-grid">
+            <div class="banner-left">
+                <div class="chip-live">
+                    <span class="dot-live"></span>
+                    <span>НАРЫНСКАЯ ОБЛАСТЬ · ЭКСПОРТНЫЙ КОНТУР</span>
+                </div>
+                <h1>Контроль <em>качества</em>, маршрут и экспорт продукции Нарына</h1>
+                <p class="banner-sub">
+                    Высокогорный мёд, баранина, зернобобовые и шерсть Нарына. Проверка под ЕАЭС, ОАЭ и ЕС, живая карта, реальный QR-код и оплата в 4 валютах.
+                </p>
+                <div class="banner-actions">
+                    <a href="#order-zone" class="btn-neon btn-big btn-shine">Оформить заказ</a>
+                    <a href="#map-zone" class="btn-glass btn-big">Карта маршрутов</a>
+                    <button class="btn-glass btn-big" id="openTrackerBtn">🔍 Трекер заказа</button>
+                </div>
+                <div class="hero-meta">
+                    <div class="weather-widget" id="weatherWidget">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        <span id="weatherText">Нарын · загрузка…</span>
+                    </div>
+                    <div class="weather-widget">
+                        <span class="mono" style="color:var(--rose)">🕐</span>
+                        <span id="narynClock" class="mono">--:--:--</span>
+                        <small style="color:var(--muted)">Нарын</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="banner-right">
+                <div class="hud-card">
+                    <div class="hud-top">
+                        <span class="mono" id="hudCode">NRN-HON-101</span>
+                        <span class="badge-state ok" id="hudStatus">ДОПУЩЕНО</span>
+                    </div>
+                    <div class="hud-img-wrap">
+                        <img id="hudPhoto" src="https://i.etsystatic.com/14569595/r/il/47c7d5/8799531213/il_fullxfull.8799531213_vo8f.jpg" alt="">
+                        <div class="hud-score-badge"><span id="hudScoreBadge">94</span><small>/100</small></div>
+                    </div>
+                    <div class="hud-body">
+                        <h2 id="hudTitle">Высокогорный мёд (Нарын)</h2>
+                        <p id="hudDesc">Коридор: Нарын → ЕАЭС</p>
+                        <div class="hud-stats">
+                            <div><small>Цена</small><strong id="hudPrice">$4 200/т</strong></div>
+                            <div><small>Индекс</small><strong id="hudScore">94/100</strong></div>
+                            <div><small>Режим</small><strong id="hudTemp">+14°C</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-strip">
+        <div class="container stats-row">
+            <div class="stat-cell"><small>Заказов</small><strong id="statOrders">0</strong></div>
+            <div class="stat-cell"><small>Оборот</small><strong id="statRevenue">$0</strong></div>
+            <div class="stat-cell"><small>Ср. индекс</small><strong id="statScore">—</strong></div>
+            <div class="stat-cell"><small>В пути</small><strong id="statTransit">3</strong></div>
+            <div class="stat-cell"><small>Достижения</small><strong id="statAchievements">0/7</strong></div>
+        </div>
+    </section>
+
+    <section id="photo-reel" class="sec reveal">
+        <div class="container">
+            <div class="sec-head">
+                <span class="kicker">01 · ВИЗУАЛЬНЫЙ РЯД</span>
+                <h2>Фото-хроника кластера Нарына</h2>
+            </div>
+            <div class="reel-filters">
+                <button class="reel-filter active" data-filter="all">Все</button>
+                <button class="reel-filter" data-filter="honey">Мёд</button>
+                <button class="reel-filter" data-filter="meat">Баранина</button>
+                <button class="reel-filter" data-filter="grain">Зерно</button>
+                <button class="reel-filter" data-filter="wool">Шерсть</button>
+                <button class="reel-filter" data-filter="land">Нарын</button>
+            </div>
+            <div class="reel-grid" id="photoReelGrid"></div>
+        </div>
+    </section>
+
+    <section id="products-zone" class="sec sec-dark reveal">
+        <div class="container">
+            <div class="sec-head">
+                <span class="kicker">02 · ПРОДУКЦИЯ</span>
+                <h2>Выберите продукцию Нарына</h2>
+            </div>
+            <div class="cards-3" id="productsCards"></div>
+        </div>
+    </section>
+
+    <section id="analytics-zone" class="sec reveal">
+        <div class="container">
+            <div class="sec-head">
+                <span class="kicker">03 · АНАЛИТИКА И ПРОГНОЗ</span>
+                <h2>Выручка, ROI и прогноз продаж</h2>
+            </div>
+            <div class="analytics-grid">
+                <div class="box-dark span-2">
+                    <div class="ch-head">
+                        <h3>Выручка по месяцам</h3>
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" data-chart="revenue">Выручка</button>
+                            <button class="chart-tab" data-chart="volume">Объём</button>
+                            <button class="chart-tab" data-chart="forecast">Прогноз</button>
+                        </div>
+                    </div>
+                    <canvas id="revenueCanvas" width="900" height="280"></canvas>
+                </div>
+                <div class="box-dark roi-card">
+                    <span class="mono tag-green">ROI-КАЛЬКУЛЯТОР</span>
+                    <h3 style="margin: 8px 0 4px;">Сколько заработаете?</h3>
+                    <p style="color:var(--muted);font-size:0.85rem;">Наценка при перепродаже партии</p>
+                    <div class="roi-inputs">
+                        <label>Закупка (тонн)<input type="number" id="roiTons" value="10" min="1"></label>
+                        <label>Цена продажи (USD/т)<input type="number" id="roiSalePrice" value="5500" min="1"></label>
+                    </div>
+                    <div class="roi-result" id="roiResult"></div>
+                </div>
+                <div class="box-dark kpi-grid">
+                    <div class="kpi"><small>Средний чек</small><strong id="kpiAvg">—</strong><span class="kpi-trend up" id="kpiAvgTrend">+12%</span></div>
+                    <div class="kpi"><small>Конверсия</small><strong>68%</strong><span class="kpi-trend up">+4.2%</span></div>
+                    <div class="kpi"><small>Повторные</small><strong>34%</strong><span class="kpi-trend up">+8.1%</span></div>
+                    <div class="kpi"><small>Средний срок</small><strong>7.2 дн</strong><span class="kpi-trend down">-0.8</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="compare-zone" class="sec sec-dark reveal">
+        <div class="container">
+            <div class="sec-head">
+                <span class="kicker">04 · СРАВНЕНИЕ</span>
+                <h2>Радар всех продуктов по трём рынкам</h2>
+            </div>
+            <div class="compare-2col">
+                <div class="box-dark">
+                    <h3 style="margin-bottom:8px;">Индексы качества</h3>
+                    <p style="color:var(--muted);font-size:0.82rem;margin-bottom:14px;">Каждая линия — продукт, точки — индекс соответствия</p>
+                    <canvas id="radarCanvas" width="520" height="420"></canvas>
+                </div>
+                <div class="box-dark">
+                    <h3 style="margin-bottom:14px;">Матрица соответствия</h3>
+                    <div class="tbl-scroll"><table class="tbl-dark" id="compareTable"></table></div>
+                    <div class="compare-legend" id="compareLegend"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="map-zone" class="sec reveal">
+        <div class="container">
+            <div class="sec-head">
+                <span class="kicker">05 · КАРТА И МАРШРУТ</span>
+                <h2>Куда идёт продукция и 5 этапов</h2>
+            </div>
+            <div class="btn-row-bar" id="routeMarketBtns">
+                <button type="button" class="btn-neon btn-sm" data-mkt="eaeu">Нарын → ЕАЭС</button>
+                <button type="button" class="btn-ghost btn-sm" data-mkt="uae">Нарын → ОАЭ</button>
+                <button type="button" class="btn-ghost btn-sm" data-mkt="eu">Нарын → ЕС</button>
+            </div>
+            <div class="map-2col">
+                <div class="box-dark"><div id="liveMap" class="map-box"></div></div>
+                <div class="box-dark" id="routeCardInfo"></div>
+            </div>
+            <div class="steps-bar" id="stagesBar"></div>
+            <div class="box-dark stage-detail" id="stageDetailBox"></div>
+        </div>
+    </section>
+
+    <section id="qr-zone" class="sec sec-dark reveal">
+        <div class="container">
+            <div class="sec-head">
+                <span class="kicker">06 · QR-ОТСЛЕЖИВАНИЕ</span>
+                <h2>Индивидуальный QR-код партии</h2>
+            </div>
+            <div class="qr-2col">
+                <div class="box-dark qr-left">
+                    <div class="qr-wrap">
+                        <img id="qrImage" alt="QR">
+                        <span class="qr-hint">Сканируйте для отслеживания</span>
+                    </div>
+                    <div>
+                        <span class="mono tag-green" id="qrCodeLabel">NRN-HON-101</span>
+                        <h3 id="qrProdTitle" style="margin-top:10px;">Высокогорный мёд</h3>
+                        <p id="qrProdSub" style="color:var(--muted);font-size:0.85rem;">Нарынский район · Рынок: ЕАЭС</p>
+                        <div class="qr-actions">
+                            <button class="btn-neon btn-sm" id="qrDownloadBtn">⬇ Скачать PNG</button>
+                            <button class="btn-ghost btn-sm" id="qrShareBtn">🔗 Поделиться</button>
+                            <button class="btn-ghost btn-sm" id="qrTrackBtn">📍 Трекер</button>
+                        </div>
+                        <div class="btn-row-bar" id="qrProdBtns" style="margin-top:14px;"></div>
+                    </div>
+                </div>
+                <div class="box-dark">
+                    <h3>Контрольные точки партии</h3>
+                    <div class="cp-list" id="cpList"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="order-zone" class="sec reveal">
+        <div class="container">
+            <div class="sec-head">
+                <span class="kicker">07 · ЗАКАЗ И ОПЛАТА</span>
+                <h2>Оформление заказа партии</h2>
+            </div>
+            <div class="order-2col">
+                <form id="orderForm" class="box-dark">
+                    <!-- Баннер "войдите" -->
+                    <div class="order-auth-hint" id="orderAuthHint" style="display:none;">
+                        <div class="order-auth-icon">🔐</div>
+                        <div>
+                            <strong>Требуется вход</strong>
+                            <p style="color:var(--muted);font-size:0.85rem;">Чтобы оформить заказ, войдите или зарегистрируйтесь.</p>
+                        </div>
+                        <button type="button" class="btn-neon btn-sm" id="orderAuthBtn">Войти</button>
+                    </div>
+
+                    <div class="f-row">
+                        <div class="f-col">
+                            <label>Продукция</label>
+                            <select id="oProd">
+                                <option value="honey">Высокогорный мёд</option>
+                                <option value="meat">Охлаждённая баранина</option>
+                                <option value="grain">Ячмень и бобовые</option>
+                                <option value="wool">Шерсть и войлок</option>
+                            </select>
+                        </div>
+                        <div class="f-col">
+                            <label>Рынок сбыта</label>
+                            <select id="oMkt">
+                                <option value="eaeu">ЕАЭС</option>
+                                <option value="uae">ОАЭ (Дубай)</option>
+                                <option value="eu">ЕС</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="f-row">
+                        <div class="f-col">
+                            <label>Объём (тонн)</label>
+                            <input type="number" id="oTons" min="1" max="300" value="10">
+                        </div>
+                        <div class="f-col">
+                            <label>Способ оплаты</label>
+                            <select id="oPay">
+                                <option value="Аккредитив (LC)">Аккредитив (LC)</option>
+                                <option value="SWIFT">SWIFT-перевод</option>
+                                <option value="Карта / счёт">Карта / счёт</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="calc-panel" id="calcPanel"></div>
+                    <button type="submit" class="btn-neon btn-big btn-wide btn-shine" id="submitPayBtn">Оплатить</button>
+                    <div class="pay-alert" id="payAlert"></div>
+                </form>
+                <div class="box-dark">
+                    <div class="ord-head">
+                        <h3>Заказы</h3>
+                        <button class="btn-ghost btn-sm" id="exportCsvBtn">📥 CSV</button>
+                    </div>
+                    <div class="ord-list" id="ordList"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="lab-zone" class="sec sec-dark reveal">
+        <div class="container">
+            <div class="sec-head">
+                <span class="kicker">08 · ОТК И ГРАФИКИ</span>
+                <h2>Проверка качества и аналитика</h2>
+            </div>
+            <div class="lab-grid">
+                <div class="box-dark">
+                    <h3 style="margin-bottom:16px;">Параметры партии</h3>
+                    <div class="sl-box">
+                        <div class="sl-top"><span>Влажность</span><strong id="dMoist">16.5%</strong></div>
+                        <input type="range" id="iMoist" min="5" max="80" step="0.5" value="16.5">
+                    </div>
+                    <div class="sl-box">
+                        <div class="sl-top"><span>Остатки</span><strong id="dRes">9</strong></div>
+                        <input type="range" id="iRes" min="0" max="75" step="1" value="9">
+                    </div>
+                    <div class="sl-box">
+                        <div class="sl-top"><span>Дефекты тары</span><strong id="dDef">1.5%</strong></div>
+                        <input type="range" id="iDef" min="0" max="25" step="0.5" value="1.5">
+                    </div>
+                    <div class="sl-box">
+                        <div class="sl-top"><span>Температура</span><strong id="dTemp">+14°C</strong></div>
+                        <input type="range" id="iTemp" min="-5" max="28" step="1" value="14">
+                    </div>
+                    <div class="sl-box">
+                        <div class="sl-top"><span>Время в пути</span><strong id="dHrs">24 ч</strong></div>
+                        <input type="range" id="iHrs" min="4" max="120" step="2" value="24">
+                    </div>
+                </div>
+                <div class="box-dark gauge-card">
+                    <div class="gauge-wrap">
+                        <svg viewBox="0 0 220 220" class="gauge-svg">
+                            <circle cx="110" cy="110" r="90" stroke="rgba(157,123,184,0.15)" stroke-width="14" fill="none"/>
+                            <circle id="gaugeArc" cx="110" cy="110" r="90" stroke="#9d7bb8" stroke-width="14" fill="none"
+                                    stroke-linecap="round" stroke-dasharray="565" stroke-dashoffset="565"
+                                    transform="rotate(-90 110 110)"/>
+                        </svg>
+                        <div class="gauge-center">
+                            <div class="gauge-value" id="gaugeValue">94</div>
+                            <div class="gauge-label" id="gaugeLabel">ДОПУЩЕНО</div>
+                        </div>
+                    </div>
+                    <div id="verdictCard" class="gauge-verdict"></div>
+                </div>
+            </div>
+            <div class="box-dark mt-18">
+                <h3>Сравнение рынков</h3>
+                <div class="tbl-scroll"><table class="tbl-dark" id="mktTable"></table></div>
+            </div>
+            <div class="charts-2col mt-18">
+                <div class="box-dark">
+                    <div class="ch-head"><h3>Факт vs Лимит</h3><span class="mono tag-green" id="bTag">ЕАЭС</span></div>
+                    <canvas id="barCanvas" width="540" height="250"></canvas>
+                </div>
+                <div class="box-dark">
+                    <div class="ch-head"><h3>Сохранность</h3><span class="mono tag-green" id="lTag">94%</span></div>
+                    <canvas id="lineCanvas" width="540" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="calendar-zone" class="sec reveal">
+        <div class="container">
+            <div class="sec-head">
+                <span class="kicker">09 · КАЛЕНДАРЬ ПОСТАВОК</span>
+                <h2>Ближайшие 14 дней</h2>
+            </div>
+            <div class="box-dark">
+                <div class="calendar-legend">
+                    <span><span class="cal-dot loading"></span>Погрузка</span>
+                    <span><span class="cal-dot transit"></span>В пути</span>
+                    <span><span class="cal-dot arrived"></span>Прибытие</span>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="cert-zone" class="sec sec-dark reveal">
+        <div class="container">
+            <div class="sec-head">
+                <span class="kicker">10 · СЕРТИФИКАТЫ</span>
+                <h2>Экспортные документы</h2>
+            </div>
+            <div class="cert-grid" id="certGrid"></div>
+        </div>
+    </section>
+
+    <section id="achieve-zone" class="sec reveal">
+        <div class="container">
+            <div class="sec-head">
+                <span class="kicker">11 · ДОСТИЖЕНИЯ</span>
+                <h2>Ваш прогресс в системе</h2>
+            </div>
+            <div class="achieve-grid" id="achieveGrid"></div>
+        </div>
+    </section>
+</main>
+
+<footer class="ftr">
+    <div class="container ftr-row">
+        <span><strong>KORD // NARYN</strong> · 2026 · Экспорт с заботой о качестве</span>
+        <div class="ftr-links">
+            <a href="#top">Наверх</a>
+            <a href="#order-zone">Заказать</a>
+            <a href="#cert-zone">Документы</a>
+        </div>
+    </div>
+</footer>
+
+<div class="lightbox" id="lightbox">
+    <span class="lb-close" id="lbClose">×</span>
+    <img id="lbImg" src="" alt="">
+    <div class="lb-cap" id="lbCap"></div>
+    <div class="lb-actions" id="lbActions"></div>
+</div>
+
+<div class="modal" id="payModal">
+    <div class="modal-card">
+        <div class="modal-spinner" id="paySpinner"></div>
+        <div class="modal-check" id="payCheck" style="display:none;">✓</div>
+        <h3 id="payModalTitle">Обработка…</h3>
+        <p id="payModalSub" class="mono">Пожалуйста, подождите</p>
+        <div class="modal-bar"><div class="modal-bar-fill" id="payModalBar"></div></div>
+    </div>
+</div>
+
+<div class="modal" id="trackerModal">
+    <div class="modal-card tracker-card">
+        <button class="modal-x" id="trackerClose">×</button>
+        <span class="mono tag-green">ТРЕКЕР ЗАКАЗА</span>
+        <h3 style="margin: 8px 0;">Отслеживание партии</h3>
+        <p style="color:var(--muted);font-size:0.85rem;">Введите ID заказа (например, KRD-501)</p>
+        <div class="tracker-input-wrap">
+            <input type="text" id="trackerInput" placeholder="KRD-501" class="tracker-input">
+            <button class="btn-neon" id="trackerSearch">Найти</button>
+        </div>
+        <div id="trackerResult" class="tracker-result"></div>
+    </div>
+</div>
+
+<!-- Модалка входа / регистрации -->
+<div class="modal" id="authModal">
+    <div class="modal-card auth-card">
+        <button class="modal-x" id="authClose">×</button>
+
+        <div class="auth-brand">
+            <svg viewBox="0 0 44 44" width="44" height="44">
+                <polygon points="22,3 40,13 40,31 22,41 4,31 4,13" fill="#f7f5f2" stroke="#9d7bb8" stroke-width="2.5"/>
+                <path d="M11 28 L18 17 L23 24 L29 15 L34 28" fill="none" stroke="#c9a77a" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <div>
+                <strong>KORD // NARYN</strong>
+                <small>EXPORT QUALITY HUB</small>
+            </div>
+        </div>
+
+        <div class="auth-tabs">
+            <button class="auth-tab active" data-tab="login">Вход</button>
+            <button class="auth-tab" data-tab="register">Регистрация</button>
+        </div>
+
+        <form id="authForm" class="auth-form">
+            <div class="auth-field" id="nameField" style="display:none;">
+                <label>Имя</label>
+                <input type="text" id="authName" placeholder="Ваше имя">
+            </div>
+            <div class="auth-field">
+                <label>Email</label>
+                <input type="email" id="authEmail" placeholder="you@example.com" required>
+            </div>
+            <div class="auth-field">
+                <label>Пароль</label>
+                <input type="password" id="authPassword" placeholder="Минимум 6 символов" required>
+            </div>
+            <div class="auth-error" id="authError"></div>
+            <button type="submit" class="btn-neon btn-big btn-wide" id="authSubmit">Войти</button>
+        </form>
+
+        <div class="auth-footer">
+            <p id="authFooterText" style="color:var(--muted);font-size:0.82rem;">Нет аккаунта? <a href="#" id="authSwitchLink" style="color:var(--rose);font-weight:700;">Зарегистрируйтесь</a></p>
+        </div>
+    </div>
+</div>
+
+<div class="chat-fab" id="chatFab" title="AI-ассистент">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</div>
+<div class="chat-panel" id="chatPanel">
+    <div class="chat-head">
+        <div>
+            <strong>KORD-ассистент</strong>
+            <small style="display:block;color:var(--rose);font-size:0.72rem;">● онлайн</small>
+        </div>
+        <button class="chat-close" id="chatClose">×</button>
+    </div>
+    <div class="chat-body" id="chatBody">
+        <div class="chat-msg bot">Здравствуйте! Я помогу с выбором продукта, расчётом доставки или оформлением. Что вас интересует?</div>
+    </div>
+    <div class="chat-quick" id="chatQuick">
+        <button class="chat-quick-btn" data-q="honey">Про мёд</button>
+        <button class="chat-quick-btn" data-q="delivery">Доставка</button>
+        <button class="chat-quick-btn" data-q="cert">Сертификаты</button>
+        <button class="chat-quick-btn" data-q="order">Как заказать</button>
+    </div>
+    <div class="chat-input-wrap">
+        <input type="text" id="chatInput" placeholder="Напишите сообщение…">
+        <button class="chat-send" id="chatSend">→</button>
+    </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<button class="scroll-top" id="scrollTop" title="Наверх">↑</button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
